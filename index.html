@@ -59,13 +59,21 @@
       }
       .hero {
         text-align: center;
-        padding: 12px;
+        padding: 10px 12px 6px;
+      }
+      .hero-brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        text-align: left;
       }
       .logo-wrap {
-        width: 112px;
-        height: 112px;
-        margin: 0 auto 10px;
-        padding: 5px;
+        width: 68px;
+        height: 68px;
+        flex: 0 0 68px;
+        margin: 0;
+        padding: 3px;
         border-radius: 50%;
         background: white;
         border: 2px solid var(--gold);
@@ -81,24 +89,24 @@
         margin: 0;
         color: var(--navy);
         font-family: Georgia, "Times New Roman", serif;
-        font-size: clamp(1.6rem, 6vw, 2.4rem);
+        font-size: clamp(1.2rem, 3.8vw, 1.75rem);
         font-weight: 600;
-        letter-spacing: -0.045em;
-        line-height: 1.08;
+        letter-spacing: -0.04em;
+        line-height: 1.1;
       }
       .university {
-        margin: 3px 0 0;
+        margin: 2px 0 0;
         color: var(--navy);
-        font-size: 0.92rem;
+        font-size: 0.84rem;
         font-weight: 800;
         letter-spacing: 0.02em;
       }
       .intro {
-        max-width: 420px;
-        margin: 13px auto 0;
+        max-width: 520px;
+        margin: 10px auto 0;
         color: var(--muted);
-        font-size: 0.96rem;
-        line-height: 1.65;
+        font-size: 0.88rem;
+        line-height: 1.5;
       }
       .section {
         margin-top: 24px;
@@ -251,12 +259,13 @@
         box-shadow: 0 5px 18px rgba(16, 24, 40, 0.035);
       }
       .event-poster {
-        flex: 0 0 280px;
-        width: 280px;
+        flex: 0 0 auto;
+        width: auto;
+        max-width: 240px;
         max-height: 220px;
-        align-self: stretch;
         object-fit: contain;
-        background: #f1f3f8;
+        background: transparent;
+        display: block;
         padding: 0;
       }
       .event-content {
@@ -371,21 +380,26 @@
           width: 100%;
         }
         .hero {
-          padding: 8px 8px 16px;
+          padding: 6px 4px 10px;
+        }
+        .hero-brand {
+          gap: 10px;
         }
         .logo-wrap {
-          width: 90px;
-          height: 90px;
-          margin-bottom: 14px;
+          width: 54px;
+          height: 54px;
+          flex-basis: 54px;
+          margin-bottom: 0;
         }
         h1 {
-          font-size: 1.4rem;
+          font-size: 1.15rem;
         }
         .university {
-          font-size: 0.7rem;
+          font-size: 0.72rem;
         }
         .intro {
-          font-size: 0.85rem;
+          font-size: 0.82rem;
+          margin-top: 8px;
           max-width: 100%;
         }
         .links {
@@ -471,11 +485,6 @@
           font-size: 0.7rem;
         }
       }
-      @media (min-width: 560px) {
-        .hero {
-          padding-bottom: 26px;
-        }
-      }
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -489,15 +498,18 @@
   <body>
     <main class="page">
       <header class="hero">
-        <div class="logo-wrap">
-          <img
-            src="favicon.png"
-            alt="Association of Islamic Students, University of Kelaniya logo"
-          />
+        <div class="hero-brand">
+          <div class="logo-wrap">
+            <img
+              src="favicon.png"
+              alt="Association of Islamic Students, University of Kelaniya logo"
+            />
+          </div>
+          <div>
+            <h1>Association of Islamic Students</h1>
+            <p class="university">University of Kelaniya</p>
+          </div>
         </div>
-
-        <h1>Association of Islamic Students</h1>
-        <p class="university">University of Kelaniya</p>
         <p class="intro">
           Our community, wherever you are. Follow our platforms and discover
           what's happening at AIS.
