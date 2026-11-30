@@ -97,8 +97,11 @@ function eventCard(event, index) {
     const img = document.createElement("img");
     img.className = "event-poster";
     img.src = poster;
+    img.width = 800;
+    img.height = 800;
     img.alt = (event.title || "AIS event") + " poster";
-    img.loading = "lazy";
+    if (index === 0) img.fetchPriority = "high";
+    else img.loading = "lazy";
     img.onerror = () => img.remove();
     card.appendChild(img);
   }
@@ -244,7 +247,25 @@ function syncRoute() {
 }
 window.addEventListener("hashchange", syncRoute);
 
-async function loadEvents() {
+const EVENTS_CACHE_KEY = "ais_events_cache_v1";
+
+function renderEvents(visible) {
+  loadedEvents = visible;
+  upcomingContainer.replaceChildren();
+  if (visible.length)
+    visible.forEach((e, i) => upcomingContainer.appendChild(eventCard(e, i)));
+  else
+    upcomingContainer.appendChild(
+      make(
+        "div",
+        "empty",
+        "No events or announcements at the moment. Check back soon!",
+      ),
+    );
+  syncRoute();
+}
+
+async function loadEvents(forceRefresh = false) {
   if (!EVENTS_CSV_URL || EVENTS_CSV_URL.includes("PASTE_PUBLISHED")) {
     upcomingContainer.replaceChildren(
       make(
@@ -255,6 +276,20 @@ async function loadEvents() {
     );
     return;
   }
+
+  let cachedRaw = null;
+  if (!forceRefresh) {
+    try {
+      cachedRaw = localStorage.getItem(EVENTS_CACHE_KEY);
+      if (cachedRaw) renderEvents(JSON.parse(cachedRaw));
+    } catch {
+      cachedRaw = null;
+      try {
+        localStorage.removeItem(EVENTS_CACHE_KEY);
+      } catch {}
+    }
+  }
+
   refreshButton.disabled = true;
   refreshButton.textContent = "Loading…";
   try {
@@ -269,29 +304,23 @@ async function loadEvents() {
     const visible = records.filter((e) =>
       ["true", "yes", "1"].includes((e.visible || "true").toLowerCase()),
     );
-    loadedEvents = visible;
-    upcomingContainer.replaceChildren();
-    if (visible.length)
-      visible.forEach((e, i) =>
-        upcomingContainer.appendChild(eventCard(e, i)),
-      );
-    else
-      upcomingContainer.appendChild(
+    const freshRaw = JSON.stringify(visible);
+    if (forceRefresh || freshRaw !== cachedRaw) {
+      try {
+        localStorage.setItem(EVENTS_CACHE_KEY, freshRaw);
+      } catch {}
+      renderEvents(visible);
+    }
+  } catch (error) {
+    if (!cachedRaw) {
+      upcomingContainer.replaceChildren(
         make(
           "div",
-          "empty",
-          "No events or announcements at the moment. Check back soon!",
+          "error",
+          "We couldn't load the latest events right now. Please try refreshing in a moment.",
         ),
       );
-    syncRoute();
-  } catch (error) {
-    upcomingContainer.replaceChildren(
-      make(
-        "div",
-        "error",
-        "We couldn't load the latest events right now. Please try refreshing in a moment.",
-      ),
-    );
+    }
     console.error(error);
   } finally {
     refreshButton.disabled = false;
@@ -307,6 +336,6 @@ window.addEventListener(
   { passive: true },
 );
 
-refreshButton.addEventListener("click", loadEvents);
+refreshButton.addEventListener("click", () => loadEvents(true));
 loadEvents();
 setInterval(loadEvents, REFRESH_INTERVAL_MS);

@@ -11,6 +11,9 @@
     <title>Connect with AIS | University of Kelaniya</title>
     <link rel="icon" type="image/png" href="favicon.png" />
     <link rel="apple-touch-icon" href="favicon.png" />
+    <link rel="preconnect" href="https://script.google.com" crossorigin />
+    <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+    <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -20,7 +23,10 @@
         <div class="hero-brand">
           <div class="logo-wrap">
             <img
-              src="favicon.png"
+              src="logo.webp"
+              width="68"
+              height="68"
+              decoding="async"
               alt="Association of Islamic Students, University of Kelaniya logo"
             />
           </div>
@@ -50,7 +56,19 @@
         </div>
 
         <div id="upcomingEvents" class="event-list" aria-live="polite">
-          <div class="loading">Loading the latest AIS events…</div>
+          <div class="skeleton-card" aria-hidden="true">
+            <div class="skeleton-poster shimmer"></div>
+            <div class="skeleton-content">
+              <div class="skeleton-row">
+                <span class="skeleton-line short shimmer"></span>
+                <span class="skeleton-pill shimmer"></span>
+              </div>
+              <span class="skeleton-line title shimmer"></span>
+              <span class="skeleton-line shimmer"></span>
+              <span class="skeleton-line medium shimmer"></span>
+              <span class="skeleton-btn shimmer"></span>
+            </div>
+          </div>
         </div>
       </section>
       <section class="section" aria-labelledby="connect-heading">

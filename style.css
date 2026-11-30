@@ -67,10 +67,7 @@ a {
   height: 68px;
   flex: 0 0 68px;
   margin: 0;
-  padding: 3px;
   border-radius: 50%;
-  background: white;
-  border: 2px solid var(--gold);
   box-shadow: 0 8px 28px rgba(7, 31, 99, 0.12);
 }
 .logo-wrap img {
@@ -256,6 +253,7 @@ h1 {
 .event-list {
   display: grid;
   gap: 12px;
+  min-height: 220px;
 }
 .event-card {
   display: flex;
@@ -406,6 +404,73 @@ h1 {
   line-height: 1.55;
   text-align: center;
 }
+.skeleton-card {
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: white;
+  min-height: 220px;
+}
+.skeleton-poster {
+  flex: 0 0 220px;
+  width: 220px;
+  min-height: 220px;
+}
+.skeleton-content {
+  flex: 1;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.skeleton-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.skeleton-line {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  width: 100%;
+}
+.skeleton-line.short {
+  width: 90px;
+}
+.skeleton-line.medium {
+  width: 72%;
+}
+.skeleton-line.title {
+  height: 18px;
+  width: 55%;
+  margin-top: 2px;
+}
+.skeleton-pill {
+  width: 68px;
+  height: 22px;
+  border-radius: 999px;
+}
+.skeleton-btn {
+  width: 110px;
+  height: 34px;
+  border-radius: 10px;
+  margin-top: auto;
+}
+.shimmer {
+  background: linear-gradient(90deg, #eef1f6 25%, #f7f8fc 50%, #eef1f6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
 .archive {
   margin-top: 15px;
 }
@@ -475,6 +540,18 @@ footer a {
   .event-card {
     flex-direction: column;
     border-radius: 14px;
+  }
+  .skeleton-card {
+    flex-direction: column;
+    border-radius: 14px;
+    min-height: 340px;
+  }
+  .skeleton-poster {
+    width: 100%;
+    min-height: 280px;
+  }
+  .skeleton-content {
+    display: none;
   }
   .event-poster,
   .detail-poster {
