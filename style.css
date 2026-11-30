@@ -253,7 +253,6 @@ h1 {
 .event-list {
   display: grid;
   gap: 12px;
-  min-height: 220px;
 }
 .event-card {
   display: flex;
