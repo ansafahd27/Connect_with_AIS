@@ -251,8 +251,9 @@
         box-shadow: 0 5px 18px rgba(16, 24, 40, 0.035);
       }
       .event-poster {
-        flex: 0 0 380px;
-        width: 380px;
+        flex: 0 0 280px;
+        width: 280px;
+        max-height: 220px;
         align-self: stretch;
         object-fit: contain;
         background: #f1f3f8;
@@ -261,14 +262,14 @@
       .event-content {
         flex: 1;
         min-width: 0;
-        padding: 15px;
+        padding: 12px 14px;
       }
       .event-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
       }
       .event-date {
         color: var(--blue);
@@ -288,7 +289,8 @@
         background: #e6f7ed;
         color: #187344;
       }
-      .status.completed {
+      .status.completed,
+      .status.concluded {
         background: #eef0f4;
         color: #596273;
       }
@@ -299,10 +301,10 @@
         line-height: 1.3;
       }
       .event-description {
-        margin: 7px 0 13px;
+        margin: 5px 0 10px;
         color: var(--muted);
         font-size: 0.86rem;
-        line-height: 1.55;
+        line-height: 1.45;
         white-space: pre-line;
       }
       .event-actions {
@@ -314,8 +316,8 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-height: 39px;
-        padding: 9px 13px;
+        min-height: 34px;
+        padding: 7px 12px;
         border-radius: 10px;
         background: var(--navy);
         color: white;
@@ -399,13 +401,13 @@
         .event-poster {
           flex: none;
           width: 100%;
-          max-height: 300px;
+          max-height: 200px;
           object-fit: contain;
           border-radius: 0;
           padding: 0;
         }
         .event-content {
-          padding: 12px;
+          padding: 10px 12px;
         }
         .event-title {
           font-size: 0.95rem;
@@ -501,7 +503,25 @@
           what's happening at AIS.
         </p>
       </header>
+      <section class="section" aria-labelledby="events-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="events-heading">Events &amp; Announcements</h2>
+            <p class="section-kicker">
+              What's happening at AIS · Events, news and important notices
+            </p>
+          </div>
+          <div class="event-tools">
+            <button class="refresh" id="refreshBtn" type="button">
+              ↻ Refresh
+            </button>
+          </div>
+        </div>
 
+        <div id="upcomingEvents" class="event-list" aria-live="polite">
+          <div class="loading">Loading the latest AIS events…</div>
+        </div>
+      </section>
       <section class="section" aria-labelledby="connect-heading">
         <div class="section-head">
           <div>
@@ -631,26 +651,6 @@
         </nav>
       </section>
 
-      <section class="section" aria-labelledby="events-heading">
-        <div class="section-head">
-          <div>
-            <h2 id="events-heading">Events &amp; Announcements</h2>
-            <p class="section-kicker">
-              What's happening at AIS · Events, news and important notices
-            </p>
-          </div>
-          <div class="event-tools">
-            <button class="refresh" id="refreshBtn" type="button">
-              ↻ Refresh
-            </button>
-          </div>
-        </div>
-
-        <div id="upcomingEvents" class="event-list" aria-live="polite">
-          <div class="loading">Loading the latest AIS events…</div>
-        </div>
-      </section>
-
       <footer>
         <strong>Association of Islamic Students</strong><br />
         University of Kelaniya · Sri Lanka<br />
@@ -665,7 +665,7 @@
        * published CSV URL below. Keep the spreadsheet public-read only.
        */
       const EVENTS_CSV_URL =
-        "https://docs.google.com/spreadsheets/d/e/2PACX-1vQe0mJEeSoOJPMKqu6Ss3IvGRwWGHpDImtjgATUmEWLW19sNrIdumKE4MFqIRfFmVVMY4I_ecMvAsN2/pub?gid=0&single=true&output=csv";
+        "https://script.google.com/macros/s/AKfycbwsdUn6I9cMK8WM3dHNYtVWPlBtaaZf3hCgXjmVWOv9-FNTu1nEFXUlCoPuSVagHjch/exec";
       const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
       const upcomingContainer = document.getElementById("upcomingEvents");
@@ -724,10 +724,10 @@
         if (!url) return "";
         const m = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
         if (m)
-          return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w800";
+          return "https://lh3.googleusercontent.com/d/" + m[1] + "=w800";
         const m2 = url.match(/[?&]id=([^&#]+)/);
         if (m2 && url.includes("drive.google.com"))
-          return "https://drive.google.com/thumbnail?id=" + m2[1] + "&sz=w800";
+          return "https://lh3.googleusercontent.com/d/" + m2[1] + "=w800";
         return url;
       }
       function make(tag, className, text) {
@@ -764,14 +764,15 @@
         const content = make("div", "event-content");
         const top = make("div", "event-top");
         top.appendChild(make("span", "event-date", formatDate(event.date)));
-        const status = (event.status || "Upcoming").toLowerCase();
+        const status = (event.status || "Upcoming").trim().toLowerCase();
+        const isConcluded = status === "concluded" || status === "completed";
         const badge = make(
           "span",
           "status" +
             (status === "ongoing"
               ? " ongoing"
-              : status === "completed"
-                ? " completed"
+              : isConcluded
+                ? " concluded"
                 : ""),
           status.replace(/^./, (s) => s.toUpperCase()),
         );
@@ -790,7 +791,7 @@
           const link = make(
             "a",
             "event-button",
-            status === "completed" ? "View event" : "Register / Learn more",
+            isConcluded ? "View event" : "Register / Learn more",
           );
           link.href = registration;
           link.target = "_blank";
@@ -817,7 +818,11 @@
         refreshButton.disabled = true;
         refreshButton.textContent = "Loading…";
         try {
-          const response = await fetch(EVENTS_CSV_URL, { cache: "no-store" });
+          const separator = EVENTS_CSV_URL.includes("?") ? "&" : "?";
+          const response = await fetch(
+            `${EVENTS_CSV_URL}${separator}_t=${Date.now()}`,
+            { cache: "no-store" },
+          );
           if (!response.ok)
             throw new Error("Could not load the published event sheet.");
           const records = parseCSV(await response.text());
