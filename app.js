@@ -65,10 +65,10 @@ function driveImageUrl(value) {
   if (!url) return "";
   const m = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
   if (m)
-    return "https://lh3.googleusercontent.com/d/" + m[1] + "=w800";
+    return "https://lh3.googleusercontent.com/d/" + m[1] + "=w600-rw";
   const m2 = url.match(/[?&]id=([^&#]+)/);
   if (m2 && url.includes("drive.google.com"))
-    return "https://lh3.googleusercontent.com/d/" + m2[1] + "=w800";
+    return "https://lh3.googleusercontent.com/d/" + m2[1] + "=w600-rw";
   return url;
 }
 function make(tag, className, text) {
