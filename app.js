@@ -193,9 +193,10 @@ function showEventDetail(index) {
   const poster = driveImageUrl(event.poster_url);
   if (poster) {
     const img = document.createElement("img");
-    img.className = "detail-poster";
+    img.className = "detail-poster shimmer";
     img.src = poster;
     img.alt = (event.title || "AIS event") + " poster";
+    img.onload = () => img.classList.remove("shimmer");
     img.onerror = () => img.remove();
     card.appendChild(img);
   }
