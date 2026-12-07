@@ -78,7 +78,7 @@ function make(tag, className, text) {
   return el;
 }
 function formatDate(value) {
-  if (!value) return "Date to be announced";
+  if (!value) return "";
   const d = new Date(
     value + (/^\d{4}-\d{2}-\d{2}$/.test(value) ? "T00:00:00" : ""),
   );
@@ -107,8 +107,9 @@ function eventCard(event, index) {
   }
   const content = make("div", "event-content");
   const top = make("div", "event-top");
-  top.appendChild(make("span", "event-date", formatDate(event.date)));
   const status = (event.status || "Upcoming").trim().toLowerCase();
+  const date = formatDate(event.date);
+  if (date) top.appendChild(make("span", "event-date", date));
   const isConcluded = status === "concluded" || status === "completed";
   const badge = make(
     "span",
@@ -129,6 +130,12 @@ function eventCard(event, index) {
     content.appendChild(
       make("p", "event-description", event.description),
     );
+  const viewMoreBtn = make("button", "event-view-more", "View details");
+  viewMoreBtn.type = "button";
+  viewMoreBtn.addEventListener("click", () => {
+    location.hash = "event-" + index;
+  });
+  content.appendChild(viewMoreBtn);
   const actions = make("div", "event-actions");
   const registration = safeUrl(event.registration_url);
   if (registration) {
@@ -148,12 +155,12 @@ function eventCard(event, index) {
 
   const mobileBar = make("div", "event-mobile-bar");
   mobileBar.appendChild(badge.cloneNode(true));
-  const viewMoreBtn = make("button", "event-view-more", "View details");
-  viewMoreBtn.type = "button";
-  viewMoreBtn.addEventListener("click", () => {
+  const mobileViewMoreBtn = make("button", "event-view-more", "View details");
+  mobileViewMoreBtn.type = "button";
+  mobileViewMoreBtn.addEventListener("click", () => {
     location.hash = "event-" + index;
   });
-  mobileBar.appendChild(viewMoreBtn);
+  mobileBar.appendChild(mobileViewMoreBtn);
   card.appendChild(mobileBar);
 
   return card;
@@ -195,8 +202,9 @@ function showEventDetail(index) {
 
   const content = make("div", "detail-content");
   const top = make("div", "event-top");
-  top.appendChild(make("span", "event-date", formatDate(event.date)));
   const status = (event.status || "Upcoming").trim().toLowerCase();
+  const date = formatDate(event.date);
+  if (date) top.appendChild(make("span", "event-date", date));
   const isConcluded = status === "concluded" || status === "completed";
   const badge = make(
     "span",
@@ -301,9 +309,23 @@ async function loadEvents(forceRefresh = false) {
     if (!response.ok)
       throw new Error("Could not load the published event sheet.");
     const records = parseCSV(await response.text());
-    const visible = records.filter((e) =>
-      ["true", "yes", "1"].includes((e.visible || "true").toLowerCase()),
-    );
+    const statusRank = (s) => {
+      const v = (s || "upcoming").trim().toLowerCase();
+      if (v === "ongoing") return 0;
+      if (v === "concluded" || v === "completed") return 2;
+      return 1;
+    };
+    const visible = records
+      .filter((e) =>
+        ["true", "yes", "1"].includes((e.visible || "true").toLowerCase()),
+      )
+      .map((event, sheetIndex) => ({ event, sheetIndex }))
+      .sort(
+        (a, b) =>
+          statusRank(a.event.status) - statusRank(b.event.status) ||
+          a.sheetIndex - b.sheetIndex,
+      )
+      .map(({ event }) => event);
     const freshRaw = JSON.stringify(visible);
     if (forceRefresh || freshRaw !== cachedRaw) {
       try {
